@@ -1,0 +1,12 @@
+// 個人の署名設定の雛形
+// 使い方: このファイルを Config/Local.xcconfig にコピーし、自分の値に書き換える
+// （Local.xcconfig は .gitignore 対象のためコミットされない）
+
+// Bundle ID（Developer Portal で登録した App ID。HealthKit を有効にしておく）
+PRODUCT_BUNDLE_IDENTIFIER = com.example.ExportGpx
+
+// Apple Developer の Team ID（10 桁の英数字）
+DEVELOPMENT_TEAM = XXXXXXXXXX
+
+// 実機ビルド用のプロビジョニングプロファイル名（HealthKit を含むもの）
+PROVISIONING_PROFILE_SPECIFIER[sdk=iphoneos*] = YOUR_PROFILE_NAME
