@@ -56,6 +56,16 @@ final class HealthModel: ObservableObject {
         }
     }
 
+    // 前回までの書き出しで一時フォルダに残った GPX と ZIP(UUID名のフォルダ)を削除する
+    // 一時フォルダ直下を丸ごと消さないよう、このアプリが作ったものだけを対象にする
+    func cleanTemporaryFiles() {
+        let fm = FileManager.default
+        guard let items = try? fm.contentsOfDirectory(at: fm.temporaryDirectory, includingPropertiesForKeys: nil) else { return }
+        for url in items where url.pathExtension == "gpx" || UUID(uuidString: url.lastPathComponent) != nil {
+            try? fm.removeItem(at: url)
+        }
+    }
+
     // 指定したランをGPXファイルにして、書き出し先(既定は一時フォルダ)のURLを返す
     func writeGPX(
         for runs: [RunItem],
@@ -267,7 +277,7 @@ struct ContentView: View {
                 }
             }
             .task { await model.load() }
-            .sheet(item: $shareItem) { ShareSheet(urls: $0.urls) }
+            .sheet(item: $shareItem, onDismiss: { model.cleanTemporaryFiles() }) { ShareSheet(urls: $0.urls) }
             .sheet(isPresented: $showRangeSheet) {
                 RangeExportSheet(runs: model.runs) { selected in
                     Task { await export(selected, asZip: true) }
@@ -277,6 +287,7 @@ struct ContentView: View {
     }
 
     private func export(_ runs: [RunItem], asZip: Bool = false) async {
+        model.cleanTemporaryFiles() // 前回分の残りを先に消す
         do {
             let urls: [URL]
             if asZip {
